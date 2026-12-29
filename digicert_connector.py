@@ -71,7 +71,12 @@ class DigiCertConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -100,14 +105,21 @@ class DigiCertConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -175,7 +187,9 @@ class DigiCertConnector(BaseConnector):
             self.debug_print("Making rest call...")
             r = self._request_session.request(method, url, **kwargs)
         except requests.exceptions.InvalidSchema:
-            error_message = f"Error connecting to server. No connection adapters were found for {url}"
+            error_message = (
+                f"Error connecting to server. No connection adapters were found for {url}"
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except requests.exceptions.InvalidURL:
             error_message = f"Error connecting to server. Invalid URL {url}"
@@ -184,7 +198,12 @@ class DigiCertConnector(BaseConnector):
             error_message = f"Error Details: Connection Refused from the Server {url}"
             return RetVal(action_result.set_status(phantom.APP_ERROR, error_message), resp_json)
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         self.debug_print("Processing response...")
         return self._process_response(r, action_result)
@@ -237,7 +256,9 @@ class DigiCertConnector(BaseConnector):
         else:
             # 'else' on a for loop is called if it IS NOT broken (i.e. break is never called)
             # in this case that means we did not find a vault item in the list, so return an error
-            return action_result.set_status(phantom.APP_ERROR, "Could not find the csr in the file vault")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Could not find the csr in the file vault"
+            )
 
         with open(filename) as fp:
             csr_data = fp.read()
@@ -247,10 +268,16 @@ class DigiCertConnector(BaseConnector):
             csr_req = x509.load_pem_x509_csr(bytes(csr_data, "utf-8"))
             parsed_signature_hash = csr_req.signature_hash_algorithm.name
             # https://cryptography.io/en/latest/x509/reference/#cryptography.x509.Name.get_attributes_for_oid
-            parsed_cn = csr_req.subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_NAME)[0].value
-            self.save_progress(f"Parsed csr values: siganture_hash={parsed_signature_hash} CN={parsed_cn}")
+            parsed_cn = csr_req.subject.get_attributes_for_oid(x509.oid.NameOID.COMMON_NAME)[
+                0
+            ].value
+            self.save_progress(
+                f"Parsed csr values: siganture_hash={parsed_signature_hash} CN={parsed_cn}"
+            )
         except Exception:
-            return action_result.set_status(phantom.APP_ERROR, "Failed to parse the csr, make sure it is in PEM format")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Failed to parse the csr, make sure it is in PEM format"
+            )
 
         payload = {
             "certificate": {
@@ -266,7 +293,9 @@ class DigiCertConnector(BaseConnector):
         }
 
         # submit the request
-        ret_val, response = self._make_rest_call("/order/certificate/ssl", action_result, method="post", json=payload)
+        ret_val, response = self._make_rest_call(
+            "/order/certificate/ssl", action_result, method="post", json=payload
+        )
 
         if phantom.is_fail(ret_val):
             # the call to the 3rd party device or service failed, action result should contain all the error details
@@ -305,7 +334,10 @@ class DigiCertConnector(BaseConnector):
 
         # make rest call, response should be empty
         ret_val, response = self._make_rest_call(
-            endpoint, action_result, method="put", json={"status": status, "processor_comment": processor_comment}
+            endpoint,
+            action_result,
+            method="put",
+            json={"status": status, "processor_comment": processor_comment},
         )
 
         if phantom.is_fail(ret_val):
@@ -336,11 +368,17 @@ class DigiCertConnector(BaseConnector):
 
         try:
             if certificate_id:
-                endpoint = self._build_id_endpoint(certificate_id, "certificate ID", "certificate", None, "download", "platform")
+                endpoint = self._build_id_endpoint(
+                    certificate_id, "certificate ID", "certificate", None, "download", "platform"
+                )
             elif order_id:
-                endpoint = self._build_id_endpoint(order_id, "order ID", "certificate", "download", "order", None)
+                endpoint = self._build_id_endpoint(
+                    order_id, "order ID", "certificate", "download", "order", None
+                )
             else:
-                return action_result.set_status(phantom.APP_ERROR, "No certificate id or order id specified")
+                return action_result.set_status(
+                    phantom.APP_ERROR, "No certificate id or order id specified"
+                )
         except ValueError as error:
             return action_result.set_status(phantom.APP_ERROR, str(error))
 
@@ -482,7 +520,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None

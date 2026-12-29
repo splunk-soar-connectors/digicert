@@ -20,13 +20,21 @@ class TestDigiCertEndpointValidation(unittest.TestCase):
     def test_builds_each_reported_resource_path(self):
         cases = (
             (("123", "request ID", "request", None, "status"), "/request/123/status"),
-            (("456", "certificate ID", "certificate", None, "download", "platform"), "/certificate/456/download/platform"),
-            (("789", "order ID", "certificate", "download", "order", None), "/certificate/download/order/789"),
+            (
+                ("456", "certificate ID", "certificate", None, "download", "platform"),
+                "/certificate/456/download/platform",
+            ),
+            (
+                ("789", "order ID", "certificate", "download", "order", None),
+                "/certificate/download/order/789",
+            ),
             (("789", "order ID", "order", "certificate", None), "/order/certificate/789"),
         )
         for arguments, expected_endpoint in cases:
             with self.subTest(expected_endpoint=expected_endpoint):
-                self.assertEqual(DigiCertConnector._build_id_endpoint(*arguments), expected_endpoint)
+                self.assertEqual(
+                    DigiCertConnector._build_id_endpoint(*arguments), expected_endpoint
+                )
 
     def test_rejects_dot_segments_and_encoded_variants_for_each_identifier(self):
         invalid_values = (".", "..", "%2e%2e", "%252e%252e", "../user", "123?x", "123/456")
@@ -34,7 +42,9 @@ class TestDigiCertEndpointValidation(unittest.TestCase):
             for identifier in invalid_values:
                 with self.subTest(identifier_name=identifier_name, identifier=identifier):
                     with self.assertRaisesRegex(ValueError, f"valid DigiCert {identifier_name}"):
-                        DigiCertConnector._build_id_endpoint(identifier, identifier_name, "resource", None)
+                        DigiCertConnector._build_id_endpoint(
+                            identifier, identifier_name, "resource", None
+                        )
 
 
 if __name__ == "__main__":
