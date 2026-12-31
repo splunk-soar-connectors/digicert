@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 1.1.0 <br>
 Product Vendor: DigiCert <br>
 Product Name: DigiCert Services API <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app uses the DigiCert automation API to manage ssl certificates
 
