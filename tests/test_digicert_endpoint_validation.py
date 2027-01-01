@@ -32,9 +32,7 @@ class TestDigiCertEndpointValidation(unittest.TestCase):
         )
         for arguments, expected_endpoint in cases:
             with self.subTest(expected_endpoint=expected_endpoint):
-                self.assertEqual(
-                    DigiCertConnector._build_id_endpoint(*arguments), expected_endpoint
-                )
+                assert DigiCertConnector._build_id_endpoint(*arguments) == expected_endpoint
 
     def test_rejects_dot_segments_and_encoded_variants_for_each_identifier(self):
         invalid_values = (".", "..", "%2e%2e", "%252e%252e", "../user", "123?x", "123/456")
