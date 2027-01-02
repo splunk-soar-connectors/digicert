@@ -38,11 +38,13 @@ class TestDigiCertEndpointValidation(unittest.TestCase):
         invalid_values = (".", "..", "%2e%2e", "%252e%252e", "../user", "123?x", "123/456")
         for identifier_name in ("order ID", "certificate ID", "request ID"):
             for identifier in invalid_values:
-                with self.subTest(identifier_name=identifier_name, identifier=identifier):
-                    with self.assertRaisesRegex(ValueError, f"valid DigiCert {identifier_name}"):
-                        DigiCertConnector._build_id_endpoint(
-                            identifier, identifier_name, "resource", None
-                        )
+                with (
+                    self.subTest(identifier_name=identifier_name, identifier=identifier),
+                    self.assertRaisesRegex(ValueError, f"valid DigiCert {identifier_name}"),
+                ):
+                    DigiCertConnector._build_id_endpoint(
+                        identifier, identifier_name, "resource", None
+                    )
 
 
 if __name__ == "__main__":
